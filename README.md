@@ -1,78 +1,105 @@
-# Alpaca Object Detection with YOLOv8
+# Alpaca Object Detection & Video Inference with YOLOv8
 
-A computer vision project that trains a YOLOv8 object detection model to identify alpacas in images and video, then applies the trained model to video footage with annotated bounding boxes and class labels.
+A computer vision project that trains a **YOLOv8 Nano** object detection model to identify alpacas in images and applies the trained model to video footage. The workflow covers dataset organization, model training, inference, and annotated video output.
 
 ## Project Overview
 
-The project covers the main stages of an object detection workflow:
+The project includes the following stages:
 
-- Preparing an annotated dataset in YOLO format.
-- Training a YOLOv8 Nano detection model.
-- Loading the trained alpaca detector.
-- Running frame-by-frame inference on video.
-- Visualizing detections with bounding boxes and confidence-based filtering.
+1. Organize annotated images using the YOLO detection dataset format.
+2. Configure dataset paths and the alpaca class in `config.yaml`.
+3. Train a YOLOv8 Nano model for 25 epochs.
+4. Load the trained alpaca detector.
+5. Run frame-by-frame object detection on video.
+6. Annotate detections with bounding boxes and class labels, using a confidence threshold.
 
-## Technologies
+## Features
+
+- Alpaca object detection with Ultralytics YOLOv8.
+- YOLO-format image and annotation dataset.
+- YOLOv8 Nano model training.
+- Video inference using OpenCV.
+- Confidence-based detection filtering.
+- Bounding-box and class-label visualization.
+- Annotated video output.
+- Saved model weights and training results.
+
+## Technology Stack
 
 - Python
 - Ultralytics YOLOv8
+- PyTorch
 - OpenCV
 - NumPy
-- PyTorch (used by the Ultralytics model runtime)
 
 ## Repository Structure
 
 ```text
-.
+Alpaca-Object-Detection-YOLOv8/
 ├── config.yaml
 ├── main.py
 ├── predict.py
-├── model/
-│   └── alpaca_detector.pt
+├── requirements.txt
+├── .gitattributes
+├── .gitignore
 ├── data/
 │   ├── images/
 │   │   └── train/
 │   └── labels/
 │       └── train/
+├── model/
+│   └── alpaca_detector.pt
 ├── videos/
 │   ├── video1.MP4
-│   └── video2.MP4
+│   ├── video1.mp4_out.mp4
+│   ├── video2.MP4
+│   └── video2.mp4_out.mp4
 └── runs/
     └── detect/
         └── train/
+            ├── args.yaml
             ├── results.csv
             ├── results.png
             └── weights/
+                └── last.pt
 ```
+
+The `runs/detect/train/` directory also contains additional training plots, label visualizations, and validation outputs.
 
 ## Installation
 
-1. Clone the repository:
+1. Install [Git LFS](https://git-lfs.com/) if it is not already installed.
+
+2. Initialize Git LFS:
+
+   ```bash
+   git lfs install
+   ```
+
+3. Clone the repository:
 
    ```bash
    git clone https://github.com/Zidanselawi/Alpaca-Object-Detection-YOLOv8.git
    cd Alpaca-Object-Detection-YOLOv8
    ```
 
-2. Create and activate a virtual environment:
+4. Create and activate a virtual environment:
 
-   ```bash
+   **Windows (PowerShell):**
+
+   ```powershell
    python -m venv .venv
+   .venv\Scripts\Activate.ps1
    ```
 
-   Windows:
+   **macOS / Linux:**
 
    ```bash
-   .venv\\Scripts\\activate
-   ```
-
-   macOS / Linux:
-
-   ```bash
+   python3 -m venv .venv
    source .venv/bin/activate
    ```
 
-3. Install the dependencies:
+5. Install the Python dependencies:
 
    ```bash
    pip install -r requirements.txt
@@ -80,9 +107,12 @@ The project covers the main stages of an object detection workflow:
 
 ## Dataset Configuration
 
-The dataset follows the YOLO detection format, with images and corresponding annotation files organized under `data/images/train` and `data/labels/train`.
+The dataset follows the YOLO object detection format:
 
-Before training, set the `path` value in `config.yaml` to the dataset root directory on your machine. The configuration defines the `alpaca` class.
+- Images: `data/images/train/`
+- Labels: `data/labels/train/`
+
+Before training, update the `path` value in `config.yaml` to the dataset root directory on your machine. The configuration defines the `alpaca` class and the image directories used for training and validation.
 
 ## Model Training
 
@@ -92,19 +122,40 @@ Run the training script:
 python main.py
 ```
 
-The script initializes a YOLOv8 Nano model and trains it using `config.yaml` for 25 epochs. Ultralytics stores training outputs under `runs/detect/train/`.
+The script initializes a YOLOv8 Nano model from `yolov8n.yaml` and trains it using `config.yaml` for 25 epochs.
+
+Ultralytics saves the training outputs under:
+
+```text
+runs/detect/train/
+```
+
+The trained model weights are also available at `model/alpaca_detector.pt` for the inference workflow.
 
 ## Video Inference
 
-The prediction script loads the trained model from `model/alpaca_detector.pt` and processes the video configured in `predict.py`.
-
-Run:
+Run the prediction script:
 
 ```bash
 python predict.py
 ```
 
-Detections above the configured confidence threshold are displayed as bounding boxes with the predicted class label. The annotated video is written to the `videos/` directory.
+The script:
+
+1. Loads the trained weights from `model/alpaca_detector.pt`.
+2. Reads the configured video from the `videos/` directory.
+3. Runs YOLO inference on each frame.
+4. Filters detections using a confidence threshold of `0.4`.
+5. Draws bounding boxes and predicted class labels.
+6. Writes the annotated video to the `videos/` directory.
+
+## Main Files
+
+- **`main.py`** — initializes and trains the YOLOv8 Nano detection model.
+- **`predict.py`** — performs video inference and saves the annotated output.
+- **`config.yaml`** — defines the dataset location, image paths, and class names.
+- **`model/alpaca_detector.pt`** — trained model weights.
+- **`requirements.txt`** — Python package dependencies.
 
 ## Author
 
